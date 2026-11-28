@@ -582,17 +582,116 @@ const TOUR_PHOTOS = {
     c: ["#154360", "#1f618d"]
   }],
   10: [{
-    label: "Мамонти на Кирилівській",
-    icon: "📜",
-    c: ["#1a4a3a", "#1e8449"]
+    src: "img/k01.jpg",
+    label: "Київ"
   }, {
-    label: "Хрещення Русі",
-    icon: "⛪",
-    c: ["#154360", "#1f618d"]
+    src: "img/k02.jpg",
+    label: "Первісні люди"
   }, {
-    label: "Сучасний Київ",
-    icon: "🌆",
-    c: ["#1a1a3a", "#2c3e50"]
+    src: "img/k03.jpg",
+    label: "Вікентій Хвойка"
+  }, {
+    src: "img/k04.jpg",
+    label: "Засновники Києва"
+  }, {
+    src: "img/k06.jpg",
+    label: "Андріївська церква"
+  }, {
+    src: "img/k07.jpg",
+    label: "Бартоломео Растреллі"
+  }, {
+    src: "img/k08.jpg",
+    label: "Аскольд і Дір"
+  }, {
+    src: "img/k10.jpg",
+    label: "Княгиня Ольга"
+  }, {
+    src: "img/k11.jpg",
+    label: "Володимир Великий"
+  }, {
+    src: "img/k12.jpg",
+    label: "Перун"
+  }, {
+    src: "img/k13.jpg",
+    label: "Вибір віри"
+  }, {
+    src: "img/k14.jpg",
+    label: "Свята Софія в Константинополі"
+  }, {
+    src: "img/k16.jpg",
+    label: "Десятинна церква"
+  }, {
+    src: "img/k17.jpg",
+    label: "Фундамент Десятинної церкви"
+  }, {
+    src: "img/k18.jpg",
+    label: "Пам'ятник Володимиру"
+  }, {
+    src: "img/k19.jpg",
+    label: "Ярослав Мудрий"
+  }, {
+    src: "img/k20.jpg",
+    label: "Золоті ворота"
+  }, {
+    src: "img/k22.jpg",
+    label: "Софія Київська"
+  }, {
+    src: "img/k23.jpg",
+    label: "Оранта"
+  }, {
+    src: "img/k24.jpg",
+    label: "Анна Ярославна"
+  }, {
+    src: "img/k25.jpg",
+    label: "Києво-Печерська лавра"
+  }, {
+    src: "img/k26.jpg",
+    label: "Нестор Літописець"
+  }, {
+    src: "img/k28.jpg",
+    label: "Михайлівський собор (старе фото)"
+  }, {
+    src: "img/k29.jpg",
+    label: "Після вибуху"
+  }, {
+    src: "img/k30.jpg",
+    label: "Михайлівський Золотоверхий собор"
+  }, {
+    src: "img/k31.jpg",
+    label: "Облога Києва"
+  }, {
+    src: "img/k32.jpg",
+    label: "Менглі Гірей"
+  }, {
+    src: "img/k33.jpg",
+    label: "Козаки"
+  }, {
+    src: "img/k34.jpg",
+    label: "Колона Магдебурзького права"
+  }, {
+    src: "img/k35.jpg",
+    label: "Петро Могила"
+  }, {
+    src: "img/k36.jpg",
+    label: "Києво-Могилянська академія"
+  }, {
+    src: "img/k37.jpg",
+    label: "Богдан Хмельницький"
+  }, {
+    src: "img/k38.jpg",
+    label: "Іван Мазепа"
+  }, {
+    src: "img/k39.jpg",
+    label: "Фонтан «Самсон»"
+  }, {
+    src: "img/k40.jpg",
+    label: "Київський університет"
+  }, {
+    src: "img/k41.jpg",
+    label: "Дмитро Бібіков"
+  }, {
+    src: "img/k42.jpg",
+    label: "Сучасний Київ"
   }],
   11: [{
     label: "Дюк де Рішельє",
@@ -657,13 +756,13 @@ const TOURS_BASE = [{
   id: 10,
   city: "Київ",
   category: "Історія",
-  duration: 3600,
+  duration: 2139,
   price: 99,
   rating: 4.8,
   reviews: 389,
   color: ["#1a4a3a", "#1e8449"],
   icon: "📜",
-  comingSoon: true,
+  comingSoon: false,
   cover: "img/67.jpg"
 }, {
   id: 8,
@@ -997,7 +1096,8 @@ function tourTitle(id) {
 const TOUR_AUDIO = {
   4: "lviv-mistychnyi.mp3",
   5: "lviv-rizdvianyi.mp3",
-  6: "lviv-istoriia.mp3"
+  6: "lviv-istoriia.mp3",
+  10: "kyiv-istoriia.mp3"
 };
 function fmtTime(s) {
   const m = Math.floor(s / 60),
@@ -1226,7 +1326,7 @@ function PhotoGallery({
     style: {
       display: "flex",
       justifyContent: "center",
-      gap: 4,
+      gap: photos.length > 30 ? 3 : 4,
       marginTop: 8,
       maxWidth: "100%",
       flexWrap: "wrap"
@@ -1234,8 +1334,9 @@ function PhotoGallery({
   }, photos.map((_, i) => React.createElement("div", {
     key: i,
     style: {
-      width: active === i ? 14 : 5,
+      width: active === i ? photos.length > 30 ? 10 : 14 : photos.length > 30 ? 4 : 5,
       height: 5,
+      flexShrink: 0,
       borderRadius: 3,
       background: active === i ? "#e67e22" : locked(i) ? "#ddd" : "#bbb",
       transition: "all .2s"
