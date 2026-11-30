@@ -810,6 +810,36 @@ const CITIES_ALL = [{
 }];
 const CITIES = CITIES_ALL.filter(c => !c.hidden);
 const FREE_SECONDS = 60;
+const PAY_API = "https://audiogid-pay.concertofukraine.workers.dev";
+function getDeviceId() {
+  try {
+    let d = localStorage.getItem("at_dev");
+    if (!d) {
+      d = (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2) + Date.now()).replace(/[^A-Za-z0-9]/g, "").slice(0, 32);
+      localStorage.setItem("at_dev", d);
+    }
+    return d;
+  } catch (e) {
+    return "nostorage" + Date.now();
+  }
+}
+function getRefs() {
+  try {
+    return JSON.parse(localStorage.getItem("at_refs") || "{}");
+  } catch (e) {
+    return {};
+  }
+}
+function saveRef(tourId, ref) {
+  try {
+    const r = getRefs();
+    r[tourId] = ref;
+    localStorage.setItem("at_refs", JSON.stringify(r));
+  } catch (e) {}
+}
+function unlockLink(ref) {
+  return "https://audiogid.com.ua/#unlock/" + ref;
+}
 const TOUR_ROUTES = {
   4: [{
     n: "Оперний театр",
@@ -1633,6 +1663,8 @@ function PlayerScreen({
   const [showPaywall, setShowPaywall] = useState(false);
   const [showRating, setShowRating] = useState(false);
   const [buying, setBuying] = useState(false);
+  const [payErr, setPayErr] = useState("");
+  const [shareMsg, setShareMsg] = useState("");
   const [done, setDone] = useState(false);
   const interval = useRef(null);
   const audioRef = useRef(null);
@@ -1825,14 +1857,52 @@ function PlayerScreen({
   function handleBuy() {
     track("kupyty/" + tour.id, "Натиснули «Придбати»: " + tourTitle(tour.id));
     setBuying(true);
-    setTimeout(() => {
+    setPayErr("");
+    fetch(PAY_API + "/create", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        tour: tour.id,
+        device: getDeviceId()
+      })
+    }).then(r => r.json()).then(d => {
+      if (d && d.pageUrl) {
+        try {
+          localStorage.setItem("at_pending", JSON.stringify({
+            ref: d.ref,
+            tour: tour.id,
+            at: Date.now()
+          }));
+        } catch (e) {}
+        window.location.href = d.pageUrl;
+      } else throw new Error("no url");
+    }).catch(() => {
       setBuying(false);
-      setDone(true);
-      onBuy(tour.id);
-      setTimeout(() => {
-        setShowPaywall(false);
-      }, 800);
-    }, 1500);
+      setPayErr("Не вдалося відкрити сторінку оплати. Перевірте інтернет і спробуйте ще раз.");
+    });
+  }
+  function shareToDevice() {
+    const ref = getRefs()[tour.id];
+    if (!ref) return;
+    const link = unlockLink(ref);
+    track("inshyi-prystrii/" + tour.id, "Відкрити на іншому пристрої: " + tourTitle(tour.id));
+    if (navigator.share) {
+      navigator.share({
+        title: content.title,
+        text: "Моя аудіоекскурсія «" + content.title + "». Відкрийте це посилання на іншому телефоні або комп'ютері:",
+        url: link
+      }).catch(() => {});
+      return;
+    }
+    const done = () => {
+      setShareMsg("Посилання скопійовано. Відкрийте його на іншому пристрої.");
+      setTimeout(() => setShareMsg(""), 5000);
+    };
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(link).then(done, () => setShareMsg(link));
+    } else setShareMsg(link);
   }
   const G_BLOCK = React.createElement("div", {
     style: {
@@ -2097,7 +2167,29 @@ function PlayerScreen({
       fontWeight: 600,
       fontSize: 13
     }
-  }, tr(lang, "fullAccess"), " ", "★".repeat(userRating), "☆".repeat(5 - userRating)));
+  }, tr(lang, "fullAccess"), " ", "★".repeat(userRating), "☆".repeat(5 - userRating)), purchased && getRefs()[tour.id] && React.createElement("button", {
+    onClick: shareToDevice,
+    style: {
+      width: "100%",
+      marginTop: 12,
+      padding: "11px 0",
+      borderRadius: 14,
+      border: "1.5px solid #dde3ea",
+      background: "#fff",
+      color: "#2d6a9f",
+      fontWeight: 600,
+      fontSize: 14,
+      cursor: "pointer"
+    }
+  }, "\uD83D\uDCF1 \u0412\u0456\u0434\u043A\u0440\u0438\u0442\u0438 \u043D\u0430 \u0456\u043D\u0448\u043E\u043C\u0443 \u043F\u0440\u0438\u0441\u0442\u0440\u043E\u0457"), shareMsg && React.createElement("div", {
+    style: {
+      marginTop: 8,
+      textAlign: "center",
+      color: "#555",
+      fontSize: 12,
+      wordBreak: "break-all"
+    }
+  }, shareMsg));
   const PAY_BLOCK = React.createElement(React.Fragment, null, showPaywall && React.createElement("div", {
     style: {
       position: "absolute",
@@ -2231,7 +2323,15 @@ function PlayerScreen({
     }
   }, "\u23F3") : done ? tr(lang, "paid") : tr(lang, "buyBtn", {
     price: tour.price
-  })), !done && React.createElement("div", {
+  })), payErr && React.createElement("div", {
+    style: {
+      textAlign: "center",
+      color: "#c0392b",
+      fontSize: 13,
+      lineHeight: 1.4,
+      marginTop: 10
+    }
+  }, payErr), !done && React.createElement("div", {
     style: {
       textAlign: "center",
       color: "#999",
@@ -4196,6 +4296,119 @@ function parseHash(h) {
     tour: null
   };
 }
+function PayCheckOverlay({
+  pc,
+  onClose,
+  onRetry
+}) {
+  const title = pc.tour ? tourTitle(pc.tour) : "";
+  const box = {
+    background: "#fff",
+    borderRadius: 22,
+    padding: "28px 24px",
+    maxWidth: 380,
+    width: "100%",
+    textAlign: "center",
+    boxShadow: "0 10px 40px rgba(0,0,0,.25)"
+  };
+  const btn = {
+    marginTop: 18,
+    width: "100%",
+    padding: "14px 0",
+    borderRadius: 14,
+    border: "none",
+    background: "linear-gradient(135deg,#1a2f4a,#2d6a9f)",
+    color: "#fff",
+    fontWeight: 700,
+    fontSize: 16,
+    cursor: "pointer"
+  };
+  let icon = "⏳",
+    head = "Перевіряємо оплату…",
+    text = "Це займає кілька секунд. Не закривайте сторінку.",
+    action = null;
+  if (pc.mode === "unlock" && pc.state === "checking") {
+    head = "Відкриваємо екскурсію…";
+  }
+  if (pc.state === "ok") {
+    icon = "🎉";
+    head = pc.mode === "paid" ? "Оплата пройшла!" : "Екскурсію відкрито!";
+    text = (title ? "«" + title + "» " : "Екскурсія ") + "тепер доступна повністю: усе аудіо та всі фото.";
+    action = React.createElement("button", {
+      style: btn,
+      onClick: onClose
+    }, "\uD83C\uDFA7 \u0421\u043B\u0443\u0445\u0430\u0442\u0438");
+  }
+  if (pc.state === "limit") {
+    icon = "📱";
+    head = "Вже відкрито на 2 пристроях";
+    text = "Одна покупка відкривається максимум на двох пристроях. Якщо потрібна допомога — напишіть нам: svpozdnykov@gmail.com";
+    action = React.createElement("button", {
+      style: btn,
+      onClick: onClose
+    }, "\u0417\u0440\u043E\u0437\u0443\u043C\u0456\u043B\u043E");
+  }
+  if (pc.state === "failed") {
+    icon = "⚠️";
+    head = "Оплата не пройшла";
+    text = "Гроші не списано. Спробуйте ще раз або оберіть інший спосіб оплати.";
+    action = React.createElement("button", {
+      style: btn,
+      onClick: onClose
+    }, "\u041F\u043E\u0432\u0435\u0440\u043D\u0443\u0442\u0438\u0441\u044F");
+  }
+  if (pc.state === "timeout") {
+    icon = "⌛";
+    head = "Оплата ще обробляється";
+    text = "Банк ще не підтвердив платіж. Зачекайте хвилину і натисніть «Перевірити ще раз». Якщо гроші списано — екскурсія обов'язково відкриється.";
+    action = React.createElement(React.Fragment, null, React.createElement("button", {
+      style: btn,
+      onClick: onRetry
+    }, "\u041F\u0435\u0440\u0435\u0432\u0456\u0440\u0438\u0442\u0438 \u0449\u0435 \u0440\u0430\u0437"), React.createElement("div", {
+      onClick: onClose,
+      style: {
+        marginTop: 12,
+        color: "#999",
+        cursor: "pointer",
+        fontSize: 14
+      }
+    }, "\u0417\u0430\u043A\u0440\u0438\u0442\u0438"));
+  }
+  return ReactDOM.createPortal(React.createElement("div", {
+    style: {
+      position: "fixed",
+      inset: 0,
+      background: "rgba(10,20,35,.55)",
+      zIndex: 9999,
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "center",
+      padding: 20
+    }
+  }, React.createElement("div", {
+    style: box
+  }, React.createElement("div", {
+    style: {
+      fontSize: 46,
+      marginBottom: 10,
+      display: "inline-block",
+      animation: pc.state === "checking" ? "spin 1.6s linear infinite" : "none"
+    }
+  }, icon), React.createElement("div", {
+    style: {
+      fontWeight: 800,
+      fontSize: 20,
+      marginBottom: 8,
+      color: "#1a2f4a"
+    }
+  }, head), React.createElement("div", {
+    style: {
+      color: "#666",
+      fontSize: 14,
+      lineHeight: 1.5
+    }
+  }, text), action)), document.body);
+}
 function App() {
   const [lang, setLang] = useState("uk");
   const [screen, setScreen] = useState("cities");
@@ -4248,6 +4461,94 @@ function App() {
         }).catch(() => {});
       }
     } catch (e) {}
+  }
+  const [payCheck, setPayCheck] = useState(() => {
+    const m = (window.location.hash || "").match(/^#\/?(paid|unlock)\/([A-Za-z0-9_-]{8,64})/);
+    return m ? {
+      mode: m[1],
+      ref: m[2],
+      state: "checking"
+    } : null;
+  });
+  React.useEffect(() => {
+    if (!payCheck || payCheck.state !== "checking") return;
+    try {
+      window.history.replaceState({
+        d: 0
+      }, "", window.location.pathname + window.location.search);
+    } catch (e) {}
+    let n = 0,
+      stop = false,
+      timer = null;
+    const dev = getDeviceId();
+    async function tick() {
+      if (stop) return;
+      n++;
+      try {
+        const r = await fetch(PAY_API + "/check?ref=" + payCheck.ref + "&device=" + dev);
+        const d = await r.json();
+        if (d.paid && d.allowed) {
+          handleBuy(d.tour);
+          saveRef(d.tour, payCheck.ref);
+          try {
+            localStorage.removeItem("at_pending");
+          } catch (e) {}
+          track((payCheck.mode === "paid" ? "oplacheno/" : "vidkryto-inshyi/") + d.tour, (payCheck.mode === "paid" ? "Оплачено: " : "Відкрили на іншому пристрої: ") + tourTitle(d.tour));
+          setPayCheck(p => ({
+            ...p,
+            state: "ok",
+            tour: d.tour
+          }));
+          return;
+        }
+        if (d.paid && !d.allowed) {
+          setPayCheck(p => ({
+            ...p,
+            state: "limit",
+            tour: d.tour
+          }));
+          return;
+        }
+        if (["failure", "expired", "reversed"].includes(d.status)) {
+          setPayCheck(p => ({
+            ...p,
+            state: "failed",
+            tour: d.tour
+          }));
+          return;
+        }
+        if (d.status === "unknown" && n >= 4) {
+          setPayCheck(p => ({
+            ...p,
+            state: "failed"
+          }));
+          return;
+        }
+      } catch (e) {}
+      if (n >= 40) {
+        setPayCheck(p => ({
+          ...p,
+          state: "timeout"
+        }));
+        return;
+      }
+      timer = setTimeout(tick, 2500);
+    }
+    tick();
+    return () => {
+      stop = true;
+      clearTimeout(timer);
+    };
+  }, [payCheck && payCheck.state, payCheck && payCheck.ref]);
+  function closePayCheck() {
+    const t = payCheck && payCheck.tour && TOURS_BASE.find(x => x.id === payCheck.tour);
+    setPayCheck(null);
+    if (t) {
+      const c = CITIES_ALL.find(x => x.key === t.city) || null;
+      setSelectedCity(c);
+      setSelectedTour(t);
+      setScreen("detail");
+    }
   }
   function handleBuy(id) {
     setPurchased(p => {
@@ -4319,7 +4620,14 @@ function App() {
   const showTabs = screen === "cities" || screen === "profile" || screen === "contact";
   const isDesktop = useIsDesktop();
   if (isDesktop) {
-    return React.createElement(DesktopSite, {
+    return React.createElement(React.Fragment, null, payCheck && React.createElement(PayCheckOverlay, {
+      pc: payCheck,
+      onClose: closePayCheck,
+      onRetry: () => setPayCheck(p => ({
+        ...p,
+        state: "checking"
+      }))
+    }), React.createElement(DesktopSite, {
       purchased: purchased,
       userRatings: userRatings,
       lang: lang,
@@ -4336,11 +4644,18 @@ function App() {
       setScreen: setScreen,
       onBackFromTour: goBackFromPlayer,
       onBackToCities: goToCities
-    });
+    }));
   }
   return React.createElement("div", {
     className: "app-outer"
-  }, React.createElement("div", {
+  }, payCheck && React.createElement(PayCheckOverlay, {
+    pc: payCheck,
+    onClose: closePayCheck,
+    onRetry: () => setPayCheck(p => ({
+      ...p,
+      state: "checking"
+    }))
+  }), React.createElement("div", {
     className: "phone-frame"
   }, React.createElement("div", {
     style: {
