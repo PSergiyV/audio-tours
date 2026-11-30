@@ -837,6 +837,21 @@ function saveRef(tourId, ref) {
     localStorage.setItem("at_refs", JSON.stringify(r));
   } catch (e) {}
 }
+function isTouchDevice() {
+  try {
+    return "ontouchstart" in window || navigator.maxTouchPoints > 0;
+  } catch (e) {
+    return false;
+  }
+}
+(function () {
+  try {
+    if (/[?&]reset=1/.test(window.location.search)) {
+      Object.keys(localStorage).filter(k => /^at_(purchased|refs|pending|pos_)/.test(k)).forEach(k => localStorage.removeItem(k));
+      window.history.replaceState(null, "", window.location.pathname + window.location.hash);
+    }
+  } catch (e) {}
+})();
 function unlockLink(ref) {
   return "https://audiogid.com.ua/#unlock/" + ref;
 }
@@ -1858,6 +1873,15 @@ function PlayerScreen({
     track("kupyty/" + tour.id, "Натиснули «Придбати»: " + tourTitle(tour.id));
     setBuying(true);
     setPayErr("");
+    const mobile = isTouchDevice();
+    let w = null;
+    if (mobile) {
+      try {
+        w = window.open("", "_blank");
+      } catch (e) {
+        w = null;
+      }
+    }
     fetch(PAY_API + "/create", {
       method: "POST",
       headers: {
@@ -1865,7 +1889,8 @@ function PlayerScreen({
       },
       body: JSON.stringify({
         tour: tour.id,
-        device: getDeviceId()
+        device: getDeviceId(),
+        mode: mobile ? "page" : "iframe"
       })
     }).then(r => r.json()).then(d => {
       if (d && d.pageUrl) {
@@ -1878,16 +1903,33 @@ function PlayerScreen({
         } catch (e) {}
         setBuying(false);
         setShowPaywall(false);
+        if (mobile) {
+          if (w && !w.closed) {
+            try {
+              w.location.href = d.pageUrl;
+            } catch (e) {
+              window.location.href = d.pageUrl;
+              return;
+            }
+          } else {
+            window.location.href = d.pageUrl;
+            return;
+          }
+        }
         window.dispatchEvent(new CustomEvent("audiogid-pay", {
           detail: {
             pageUrl: d.pageUrl,
             appUrl: d.appUrl || null,
             ref: d.ref,
-            tour: tour.id
+            tour: tour.id,
+            mode: mobile ? "tab" : "iframe"
           }
         }));
       } else throw new Error("no url");
     }).catch(() => {
+      try {
+        w && w.close();
+      } catch (e) {}
       setBuying(false);
       setPayErr("Не вдалося відкрити сторінку оплати. Перевірте інтернет і спробуйте ще раз.");
     });
@@ -4310,7 +4352,6 @@ function PayFrame({
   onClose
 }) {
   const [loaded, setLoaded] = useState(false);
-  const isTouch = typeof window !== "undefined" && ("ontouchstart" in window || navigator.maxTouchPoints > 0);
   return ReactDOM.createPortal(React.createElement("div", {
     style: {
       position: "fixed",
@@ -4376,37 +4417,48 @@ function PayFrame({
       cursor: "pointer",
       flexShrink: 0
     }
-  }, "\u2715")), pf.appUrl && isTouch && React.createElement("div", {
+  }, "\u2715")), pf.mode === "tab" ? React.createElement("div", {
     style: {
-      padding: "12px 14px 4px",
-      flexShrink: 0
-    }
-  }, React.createElement("a", {
-    href: pf.appUrl,
-    onClick: () => track("oplata-v-dodatku/" + pf.tour, "Оплата в застосунку monobank: " + tourTitle(pf.tour)),
-    style: {
+      flex: 1,
       display: "flex",
+      flexDirection: "column",
       alignItems: "center",
       justifyContent: "center",
-      gap: 8,
-      width: "100%",
-      padding: "14px 0",
-      borderRadius: 14,
-      background: "#111",
-      color: "#fff",
-      fontWeight: 700,
-      fontSize: 16,
-      textDecoration: "none"
+      padding: "24px",
+      textAlign: "center"
     }
-  }, "\u041E\u043F\u043B\u0430\u0442\u0438\u0442\u0438 \u0432 \u0437\u0430\u0441\u0442\u043E\u0441\u0443\u043D\u043A\u0443 monobank"), React.createElement("div", {
+  }, React.createElement("div", {
     style: {
-      textAlign: "center",
-      fontSize: 12,
-      color: "#888",
-      marginTop: 8,
-      lineHeight: 1.4
+      fontSize: 46,
+      marginBottom: 12,
+      display: "inline-block",
+      animation: "spin 2s linear infinite"
     }
-  }, "\u041F\u0456\u0441\u043B\u044F \u043E\u043F\u043B\u0430\u0442\u0438 \u043F\u043E\u0432\u0435\u0440\u043D\u0456\u0442\u044C\u0441\u044F \u0441\u044E\u0434\u0438 \u2014 \u0435\u043A\u0441\u043A\u0443\u0440\u0441\u0456\u044F \u0432\u0456\u0434\u043A\u0440\u0438\u0454\u0442\u044C\u0441\u044F \u0441\u0430\u043C\u0430.", React.createElement("br", null), "\u0410\u0431\u043E \u043E\u043F\u043B\u0430\u0442\u0456\u0442\u044C \u043A\u0430\u0440\u0442\u043A\u043E\u044E, Apple Pay \u0447\u0438 Google Pay \u043D\u0438\u0436\u0447\u0435:")), React.createElement("div", {
+  }, "\u23F3"), React.createElement("div", {
+    style: {
+      fontWeight: 800,
+      fontSize: 19,
+      color: "#1a2f4a",
+      marginBottom: 10
+    }
+  }, "\u041E\u0447\u0456\u043A\u0443\u0454\u043C\u043E \u043E\u043F\u043B\u0430\u0442\u0443\u2026"), React.createElement("div", {
+    style: {
+      color: "#555",
+      fontSize: 14,
+      lineHeight: 1.55,
+      maxWidth: 320
+    }
+  }, "\u0421\u0442\u043E\u0440\u0456\u043D\u043A\u0430 \u043E\u043F\u043B\u0430\u0442\u0438 monobank \u0432\u0456\u0434\u043A\u0440\u0438\u043B\u0430\u0441\u044C \u0443 ", React.createElement("b", null, "\u043D\u043E\u0432\u0456\u0439 \u0432\u043A\u043B\u0430\u0434\u0446\u0456"), ". \u041F\u0456\u0441\u043B\u044F \u043E\u043F\u043B\u0430\u0442\u0438 \u043F\u043E\u0432\u0435\u0440\u043D\u0456\u0442\u044C\u0441\u044F \u043D\u0430 \u0446\u044E \u0432\u043A\u043B\u0430\u0434\u043A\u0443 \u2014 \u0435\u043A\u0441\u043A\u0443\u0440\u0441\u0456\u044F \u0432\u0456\u0434\u043A\u0440\u0438\u0454\u0442\u044C\u0441\u044F \u0430\u0432\u0442\u043E\u043C\u0430\u0442\u0438\u0447\u043D\u043E."), React.createElement("a", {
+    href: pf.pageUrl,
+    target: "_blank",
+    rel: "noopener",
+    style: {
+      marginTop: 20,
+      color: "#2d6a9f",
+      fontWeight: 600,
+      fontSize: 14
+    }
+  }, "\u0412\u0456\u0434\u043A\u0440\u0438\u0442\u0438 \u0441\u0442\u043E\u0440\u0456\u043D\u043A\u0443 \u043E\u043F\u043B\u0430\u0442\u0438 \u0449\u0435 \u0440\u0430\u0437")) : React.createElement("div", {
     style: {
       position: "relative",
       flex: 1
