@@ -4464,7 +4464,11 @@ function App() {
     } catch (e) {}
   }
   const [payCheck, setPayCheck] = useState(() => {
-    const m = (window.location.hash || "").match(/^#\/?(paid|unlock)\/([A-Za-z0-9_-]{8,64})/);
+    let m = (window.location.hash || "").match(/^#\/?(paid|unlock)\/([A-Za-z0-9_-]{8,64})/);
+    if (!m) {
+      const q = (window.location.search || "").match(/[?&](paid|unlock)=([A-Za-z0-9_-]{8,64})/);
+      if (q) m = q;
+    }
     if (m) return {
       mode: m[1],
       ref: m[2],
@@ -4490,7 +4494,7 @@ function App() {
       try {
         window.history.replaceState({
           d: 0
-        }, "", window.location.pathname + window.location.search);
+        }, "", window.location.pathname);
       } catch (e) {}
     }
     let n = 0,
