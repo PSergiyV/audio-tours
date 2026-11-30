@@ -4301,6 +4301,7 @@ function PayCheckOverlay({
   onClose,
   onRetry
 }) {
+  if (pc.silent && pc.state === "checking") return null;
   const title = pc.tour ? tourTitle(pc.tour) : "";
   const box = {
     background: "#fff",
@@ -4464,19 +4465,34 @@ function App() {
   }
   const [payCheck, setPayCheck] = useState(() => {
     const m = (window.location.hash || "").match(/^#\/?(paid|unlock)\/([A-Za-z0-9_-]{8,64})/);
-    return m ? {
+    if (m) return {
       mode: m[1],
       ref: m[2],
       state: "checking"
-    } : null;
+    };
+    try {
+      const pd = JSON.parse(localStorage.getItem("at_pending") || "null");
+      if (pd && pd.ref && Date.now() - pd.at < 3 * 3600 * 1000) {
+        const pr = JSON.parse(localStorage.getItem("at_purchased") || "[]");
+        if (!pr.includes(pd.tour)) return {
+          mode: "paid",
+          ref: pd.ref,
+          state: "checking",
+          silent: true
+        };
+      }
+    } catch (e) {}
+    return null;
   });
   React.useEffect(() => {
     if (!payCheck || payCheck.state !== "checking") return;
-    try {
-      window.history.replaceState({
-        d: 0
-      }, "", window.location.pathname + window.location.search);
-    } catch (e) {}
+    if (!payCheck.silent) {
+      try {
+        window.history.replaceState({
+          d: 0
+        }, "", window.location.pathname + window.location.search);
+      } catch (e) {}
+    }
     let n = 0,
       stop = false,
       timer = null;
@@ -4499,6 +4515,15 @@ function App() {
             state: "ok",
             tour: d.tour
           }));
+          return;
+        }
+        if (payCheck.silent && !d.paid) {
+          if (["failure", "expired", "reversed"].includes(d.status)) {
+            try {
+              localStorage.removeItem("at_pending");
+            } catch (e) {}
+          }
+          setPayCheck(null);
           return;
         }
         if (d.paid && !d.allowed) {
@@ -4525,6 +4550,10 @@ function App() {
           return;
         }
       } catch (e) {}
+      if (payCheck.silent) {
+        setPayCheck(null);
+        return;
+      }
       if (n >= 40) {
         setPayCheck(p => ({
           ...p,
