@@ -24,24 +24,8 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
 <style>
-  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body { height: 100%; background: #1a1a2e; font-family: -apple-system, 'Helvetica Neue', Arial, sans-serif; }
-  #root { height: 100%; }
-  ::-webkit-scrollbar { width: 4px; }
-  ::-webkit-scrollbar-thumb { background: #ccc; border-radius: 4px; }
-  @keyframes spin { to { transform: rotate(360deg); } }
-  .app-outer { height: 100dvh; background: #1a1a2e; display: flex; align-items: center; justify-content: center; padding: 20px 0; }
-  .phone-frame { width: 390px; height: min(844px, calc(100dvh - 40px)); background: #f7f7f9; border-radius: 44px; overflow: hidden; box-shadow: 0 32px 80px rgba(0,0,0,.6), 0 0 0 8px #222, 0 0 0 10px #333; position: relative; display: flex; flex-direction: column; }
-  @media (min-width: 960px) { html, body { background: #f6f7f9; } #root { height: auto; min-height: 100%; } }
-  @media (min-width: 431px) {
-    ::-webkit-scrollbar { width: 6px; }
-    ::-webkit-scrollbar-thumb { background: #c4cad4; border-radius: 4px; }
-  }
-  @media (max-width: 430px) {
-    .app-outer { background: #1a1a2e; padding: 0; }
-    .phone-frame { width: 100% !important; height: 100dvh !important; border-radius: 40px !important; box-shadow: none !important; }
-  }
-</style>
+*{box-sizing:border-box}body{margin:0;background:#0b1016;color:#e8e5df;font:16px system-ui,sans-serif}main{max-width:1440px;margin:auto;padding:20px clamp(16px,4vw,56px) 40px}header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #303840;padding:12px 0 22px}.brand{font:24px Georgia;letter-spacing:2px;color:#c9a66b}small,p{color:#a5abad}h1{font:clamp(30px,4vw,46px) Georgia;margin:24px 0 8px}h2{font:23px Georgia}button,a{font:inherit}button{cursor:pointer;border:0;color:inherit;background:#1b232c;border-radius:12px;padding:14px}button:focus-visible,a:focus-visible{outline:3px solid #c9a66b}.grid{display:grid;grid-template-columns:1fr;gap:20px;margin-top:24px}.tile{padding:0;overflow:hidden;text-align:left;display:block;width:100%;background:#1b232c;border-radius:16px}.tile img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;pointer-events:none;background:#34414a}.tile div{padding:16px;pointer-events:none}.tile strong{display:block;font:25px Georgia;margin-bottom:10px}.meta{display:flex;gap:16px;align-items:center;color:#a5abad;font-size:14px}.arrow{margin-left:auto;color:#c9a66b}.back{background:none;padding:12px 0;color:#c9a66b}.layout{display:grid;gap:24px}.hero{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:16px;background:#26323a}.gallery{display:flex;gap:8px;margin-top:10px;overflow:auto}.gallery button{padding:0;flex:1;min-width:42px;aspect-ratio:1;overflow:hidden;position:relative}.gallery img{width:100%;height:100%;object-fit:cover}.locked img{filter:blur(9px)}.locked:after{content:'🔒';position:absolute;inset:0;display:grid;place-items:center}.panel{background:#1b232c;padding:20px;border-radius:16px}.controls{display:flex;justify-content:center;align-items:center;gap:24px;margin:18px 0}.play{background:#4c9b79;color:white;width:64px;height:64px;border-radius:50%;font-size:27px}.gold{background:#c9a66b;color:#10151c;font-weight:700;width:100%}.time{display:flex;justify-content:space-between;color:#a5abad;font-size:13px}input[type=range]{width:100%;accent-color:#4c9b79}.actions{display:flex;gap:10px;margin-top:14px}.actions>*{flex:1;text-align:center;border:1px solid #364a43;border-radius:10px;padding:12px;color:#e8e5df;text-decoration:none;background:none}.stop{display:grid;grid-template-columns:64px minmax(0,1fr) 24px;align-items:center;gap:12px;width:100%;text-align:left;margin-top:8px;padding:9px 12px 9px 9px;min-height:76px}.stop img{width:64px;height:58px;object-fit:cover;border-radius:8px;background:#34414a}.stop-name{overflow-wrap:anywhere;line-height:1.35}.stop-lock{justify-self:end;width:20px;height:20px;color:#c9a66b;display:grid;place-items:center}.stop-lock svg{width:18px;height:18px}.download{width:100%;background:#20352f;margin-top:12px;color:#a6d7bf}footer{margin-top:32px;color:#929a9e;font-size:12px}[hidden]{display:none!important}@media(min-width:650px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.layout{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start}}@media(min-width:1050px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.layout{grid-template-columns:minmax(0,1.5fr) minmax(340px,1fr);gap:36px}.hero{aspect-ratio:16/10}}
+.photo-caption{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:8px 2px 4px;line-height:1.35}.photo-caption strong{font-size:15px;font-weight:500}.photo-caption small{display:block;font-size:11px;margin-top:3px}.photo-count{white-space:nowrap;font-size:12px;color:#a5abad}.gallery button{flex:0 0 calc((100% - 40px)/6);min-width:42px;border:2px solid transparent}.gallery button.active{border-color:#4c9b79}.hero{display:block}.gallery{scrollbar-width:thin}.photo-preview{cursor:zoom-in}.photo-dialog{border:0;background:#0b1016;color:#e8e5df;padding:12px;border-radius:16px;width:min(94vw,1000px);max-height:94dvh}.photo-dialog::backdrop{background:#000c}.photo-dialog img{width:100%;max-height:72dvh;object-fit:contain}.photo-dialog .close{display:block;margin-left:auto;margin-bottom:8px}.photo-dialog nav{display:flex;justify-content:space-between;align-items:center;gap:8px}html,body{max-width:100%;overflow-x:hidden}main,section,.layout,.layout>div{min-width:0;max-width:100%}.layout{grid-template-columns:minmax(0,1fr)}.hero{width:100%;max-width:100%;height:auto;aspect-ratio:4/3;object-fit:cover}.gallery{width:100%;max-width:100%;min-width:0;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain}.gallery button{flex:0 0 calc((100% - 40px)/6);min-width:0}.photo-caption>div{min-width:0;overflow-wrap:anywhere}.photo-dialog{box-sizing:border-box;max-width:94vw;overflow-x:hidden}.offer-dialog{width:min(92vw,420px);max-width:92vw;border:1px solid #35414a;border-radius:20px;background:#1b232c;color:#e8e5df;padding:24px;text-align:center}.offer-dialog::backdrop{background:#000b}.offer-dialog h2{margin:12px 0}.offer-dialog p{line-height:1.5}.offer-dialog .dismiss{background:transparent;color:#a5abad;margin-top:10px}.offer-dialog .gold{margin-top:12px}@media(min-width:650px){.layout{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}}@media(min-width:1050px){.layout{grid-template-columns:minmax(0,1.5fr) minmax(340px,1fr)}.hero{aspect-ratio:16/10}}.play{padding:0;display:grid;place-items:center;font-size:0;flex-shrink:0}.play::before{content:'';display:block;width:25px;height:28px;background:#fff;clip-path:polygon(12% 0,100% 50%,12% 100%);transform:translateX(1px)}.play.is-playing::before{clip-path:polygon(0 0,32% 0,32% 100%,0 100%,0 0,68% 0,100% 0,100% 100%,68% 100%,68% 0);transform:none}.actions{width:100%;max-width:460px;margin:14px auto 0;justify-content:center}.actions>*{display:flex;align-items:center;justify-content:center;gap:7px;min-width:0;white-space:nowrap;text-align:center}.layout>.actions,.layout>#stops{grid-column:1/-1}.layout>#stops{width:100%;max-width:760px;margin:auto}.layout .panel h2{margin:8px 0 16px}@media(min-width:650px){.layout .panel{padding-top:0}.layout>.actions{margin-top:0}.layout{row-gap:16px}}/* Responsive portrait layout and independent playback icon */.play{position:relative;display:block;padding:0!important;font-size:0!important;line-height:0!important;color:transparent!important}.play::before{display:none!important}.play::after{content:"";position:absolute;inset:0;background:center / 30px 30px no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='white' d='M8 3 L29 16 L8 29 Z'/%3E%3C/svg%3E");pointer-events:none}.play.is-playing::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='white' d='M7 4h6v24H7zM19 4h6v24h-6z'/%3E%3C/svg%3E")}@media (orientation:portrait) and (min-width:650px){.layout{grid-template-columns:minmax(0,1fr);gap:16px}.layout .hero{aspect-ratio:16/9}.layout .panel{padding:20px}.layout .controls{gap:28px}.layout>.actions{margin-top:0}.layout .gallery button{flex-basis:calc((100% - 56px)/8)}} .languages{display:flex;gap:4px}.languages button{padding:7px 10px;background:transparent;color:#a5abad;font-size:13px}.languages button.active{color:#c9a66b;border:1px solid #c9a66b}.actions>*{white-space:normal} .new-shell{min-height:100vh}.new-footer{display:flex;justify-content:center;gap:20px;border-top:1px solid #303840;padding:20px 0}.new-footer a,.route-part{color:#c9a66b}.new-desc{line-height:1.6;margin-top:24px}.new-overlay{position:fixed;inset:0;background:#000c;z-index:400;display:grid;place-items:center;padding:16px}.new-overlay .panel{max-width:420px;width:100%}.pay-host>div,.rate-host>div{position:fixed!important;z-index:500!important}.pay-host>div>div,.rate-host>div>div{color:#1a1a2e}.pay-host button,.rate-host button{color:inherit}.route-part{display:inline-block;margin:12px}.stop{grid-template-columns:1fr 24px;color:#e8e5df;text-decoration:none;background:#1b232c;padding:12px;min-height:48px;border-radius:10px}.brand{cursor:pointer}.new-shell .layout .panel{padding:20px}.new-shell .photo-dialog{background:#0b1016}.new-shell .photo-dialog img{display:block}.new-shell .gallery button{min-width:42px}</style>
 <script data-goatcounter="https://audiotours-ua.goatcounter.com/count" data-goatcounter-settings='{"no_onload":true,"allow_local":false}' async src="https://gc.zgo.at/count.js"></script>
 </head>
 <body>
@@ -2446,209 +2430,10 @@ function PlayerScreen({
     },
     onSkip: () => setShowRating(false)
   }));
-  if (desktop) {
-    return React.createElement("div", null, desktopTop, React.createElement("div", {
-      style: {
-        display: "grid",
-        gridTemplateColumns: "minmax(0,1fr) 400px",
-        gap: 40,
-        alignItems: "start"
-      }
-    }, React.createElement("div", null, G_BLOCK, desktopBottom), React.createElement("div", {
-      style: {
-        position: "sticky",
-        top: 88,
-        marginTop: 41
-      }
-    }, React.createElement("div", {
-      style: {
-        background: grad,
-        color: "#fff",
-        borderRadius: 20,
-        padding: "18px 20px",
-        marginBottom: 14,
-        boxShadow: `0 8px 24px ${tour.color[1]}44`
-      }
-    }, React.createElement("div", {
-      style: {
-        fontSize: 12,
-        opacity: .8,
-        letterSpacing: 1,
-        textTransform: "uppercase",
-        fontWeight: 700
-      }
-    }, CITY_NAMES[lang][tour.city], " \xB7 ", tour.category), React.createElement("div", {
-      style: {
-        fontSize: 20,
-        fontWeight: 800,
-        marginTop: 2
-      }
-    }, content.title), React.createElement("div", {
-      style: {
-        fontSize: 14,
-        opacity: .9,
-        marginTop: 6
-      }
-    }, purchased ? "✓ Повний доступ відкрито" : tour.price + " ₴ — повний доступ · перша хвилина безкоштовно")), FREE_BLOCK, AUDIO_BLOCK)), showPaywall && React.createElement("div", {
-      style: {
-        position: "fixed",
-        inset: 0,
-        zIndex: 300
-      }
-    }, PAY_BLOCK), showRating && React.createElement("div", {
-      style: {
-        position: "fixed",
-        inset: 0,
-        zIndex: 300
-      }
-    }, RATE_BLOCK));
-  }
-  return React.createElement("div", {
-    style: {
-      display: "flex",
-      flexDirection: "column",
-      height: "100%",
-      background: "#f7f7f9",
-      overflow: "hidden"
-    }
-  }, React.createElement("div", {
-    style: {
-      background: grad,
-      padding: "10px 16px 12px",
-      flexShrink: 0
-    }
-  }, purchased ? React.createElement("div", {
-    style: {
-      display: "flex",
-      alignItems: "center",
-      gap: 10
-    }
-  }, React.createElement("button", {
-    onClick: onBack,
-    style: {
-      background: "rgba(255,255,255,.18)",
-      border: "none",
-      color: "#fff",
-      borderRadius: 20,
-      padding: "6px 12px",
-      cursor: "pointer",
-      fontSize: 13,
-      flexShrink: 0
-    }
-  }, tr(lang, "back")), React.createElement("div", {
-    style: {
-      fontSize: 26,
-      flexShrink: 0
-    }
-  }, tour.icon), React.createElement("div", {
-    style: {
-      flex: 1,
-      minWidth: 0
-    }
-  }, React.createElement("div", {
-    style: {
-      color: "rgba(255,255,255,.7)",
-      fontSize: 10
-    }
-  }, CITY_NAMES[lang][tour.city]), React.createElement("div", {
-    style: {
-      color: "#fff",
-      fontSize: 14,
-      fontWeight: 700,
-      whiteSpace: "nowrap",
-      overflow: "hidden",
-      textOverflow: "ellipsis"
-    }
-  }, content.title)), React.createElement("div", {
-    style: {
-      flexShrink: 0,
-      textAlign: "right"
-    }
-  }, userRating > 0 && React.createElement("div", {
-    style: {
-      color: "#f1c40f",
-      fontSize: 12
-    }
-  }, "★".repeat(userRating)))) : React.createElement("div", {
-    style: {
-      display: "flex",
-      alignItems: "center",
-      gap: 10
-    }
-  }, React.createElement("button", {
-    onClick: onBack,
-    style: {
-      background: "rgba(255,255,255,.18)",
-      border: "none",
-      color: "#fff",
-      borderRadius: 20,
-      padding: "6px 12px",
-      cursor: "pointer",
-      fontSize: 13,
-      flexShrink: 0
-    }
-  }, tr(lang, "back")), React.createElement("div", {
-    style: {
-      fontSize: 26,
-      flexShrink: 0
-    }
-  }, tour.icon), React.createElement("div", {
-    style: {
-      flex: 1,
-      minWidth: 0
-    }
-  }, React.createElement("div", {
-    style: {
-      color: "rgba(255,255,255,.7)",
-      fontSize: 10
-    }
-  }, CITY_NAMES[lang][tour.city]), React.createElement("div", {
-    style: {
-      color: "#fff",
-      fontSize: 14,
-      fontWeight: 700,
-      whiteSpace: "nowrap",
-      overflow: "hidden",
-      textOverflow: "ellipsis"
-    }
-  }, content.title)), React.createElement("div", {
-    style: {
-      flexShrink: 0,
-      textAlign: "right"
-    }
-  }, userRating > 0 && React.createElement("div", {
-    style: {
-      color: "#f1c40f",
-      fontSize: 12
-    }
-  }, "★".repeat(userRating))))), React.createElement("div", {
-    style: {
-      flex: 1,
-      overflow: "hidden",
-      position: "relative"
-    }
-  }, React.createElement("div", {
-    style: {
-      position: "absolute",
-      inset: 0,
-      overflowY: "auto",
-      overflowX: "hidden",
-      padding: "16px 16px 24px",
-      boxSizing: "border-box",
-      width: "100%"
-    }
-  }, G_BLOCK, React.createElement("p", {
-    style: {
-      color: "#555",
-      fontSize: 14,
-      lineHeight: 1.6,
-      margin: "0 0 14px"
-    }
-  }, content.desc), React.createElement(RouteCard, {
-    tourId: tour.id,
-    color: tour.color[1]
-  }), FREE_BLOCK, AUDIO_BLOCK)), PAY_BLOCK, RATE_BLOCK);
+
+  return React.createElement(NewPlayerView,{tour,lang,purchased,time,dur,playing,onBack,seek,toggle:()=>{if(!purchased&&time>=FREE_SECONDS&&!playing){setShowPaywall(true);return;}const a=audioRef.current;if(!playing&&a){a.play().then(()=>setPlaying(true)).catch(()=>setPlaying(false));}else{if(a)a.pause();setPlaying(false);}},buy:()=>setShowPaywall(true),pay:PAY_BLOCK,rate:RATE_BLOCK,onRate:()=>setShowRating(true),share:shareToDevice,shareMsg});
 }
+
 function CityToursScreen({
   city,
   purchased,
@@ -4919,168 +4704,38 @@ function App() {
   const statusBg = statusDark ? `linear-gradient(135deg,${selectedTour.color[0]},${selectedTour.color[1]})` : "#f7f7f9";
   const statusColor = statusDark || statusCity ? "#fff" : "#000";
   const showTabs = screen === "cities" || screen === "profile" || screen === "contact";
-  const isDesktop = useIsDesktop();
-  if (isDesktop) {
-    return React.createElement(React.Fragment, null, payFrame && React.createElement(PayFrame, {
-      pf: payFrame,
-      onClose: () => setPayFrame(null)
-    }), payCheck && React.createElement(PayCheckOverlay, {
-      pc: payCheck,
-      onClose: closePayCheck,
-      onRetry: () => setPayCheck(p => ({
-        ...p,
-        state: "checking"
-      }))
-    }), React.createElement(DesktopSite, {
-      purchased: purchased,
-      userRatings: userRatings,
-      lang: lang,
-      onOpenTour: openTour,
-      onOpenCity: c => {
-        openCity(c);
-        window.scrollTo(0, 0);
-      },
-      onBuy: handleBuy,
-      onRate: handleRate,
-      selectedTour: selectedTour,
-      selectedCity: selectedCity,
-      screen: screen,
-      setScreen: setScreen,
-      onBackFromTour: goBackFromPlayer,
-      onBackToCities: goToCities
-    }));
-  }
-  return React.createElement("div", {
-    className: "app-outer"
-  }, payFrame && React.createElement(PayFrame, {
-    pf: payFrame,
-    onClose: () => setPayFrame(null)
-  }), payCheck && React.createElement(PayCheckOverlay, {
-    pc: payCheck,
-    onClose: closePayCheck,
-    onRetry: () => setPayCheck(p => ({
-      ...p,
-      state: "checking"
-    }))
-  }), React.createElement("div", {
-    className: "phone-frame"
-  }, React.createElement("div", {
-    style: {
-      background: statusBg,
-      height: "env(safe-area-inset-top, 0px)",
-      flexShrink: 0
-    }
-  }), React.createElement("div", {
-    style: {
-      flex: 1,
-      overflow: "hidden",
-      position: "relative"
-    }
-  }, screen === "coming-soon" && selectedTour ? React.createElement(ComingSoonScreen, {
-    tour: selectedTour,
-    lang: lang,
-    onBack: goBackFromPlayer
-  }) : screen === "detail" && selectedTour ? React.createElement(PlayerScreen, {
-    tour: selectedTour,
-    purchased: purchased.has(selectedTour.id),
-    userRating: userRatings[selectedTour.id] || 0,
-    lang: lang,
-    onBack: goBackFromPlayer,
-    onBuy: handleBuy,
-    onRate: handleRate
-  }) : screen === "city-tours" && selectedCity ? React.createElement(CityToursScreen, {
-    city: selectedCity,
-    purchased: purchased,
-    ratings: userRatings,
-    lang: lang,
-    onSelectTour: openTour,
-    onBack: goToCities
-  }) : screen === "contact" ? React.createElement(ContactScreen, null) : screen === "profile" ? React.createElement(ProfileScreen, {
-    purchased: purchased,
-    ratings: userRatings,
-    lang: lang,
-    onOpenTour: openTour
-  }) : React.createElement(CitiesScreen, {
-    lang: lang,
-    setLang: setLang,
-    onSelectCity: openCity
-  })), showTabs && React.createElement("div", {
-    style: {
-      background: "rgba(255,255,255,.97)",
-      backdropFilter: "blur(10px)",
-      borderTop: "1px solid #eee",
-      display: "flex",
-      padding: "10px 0 24px",
-      flexShrink: 0
-    }
-  }, [["cities", "🎧", tr(lang, "toursTab")], ["profile", "👤", tr(lang, "profileTab")]].map(([s, ic, label]) => React.createElement("button", {
-    key: s,
-    onClick: () => setScreen(s),
-    style: {
-      flex: 1,
-      border: "none",
-      background: "none",
-      cursor: "pointer",
-      display: "flex",
-      flexDirection: "column",
-      alignItems: "center",
-      gap: 3
-    }
-  }, React.createElement("span", {
-    style: {
-      fontSize: 24
-    }
-  }, ic), React.createElement("span", {
-    style: {
-      fontSize: 11,
-      color: screen === s ? "#e67e22" : "#aaa",
-      fontWeight: screen === s ? 600 : 400
-    }
-  }, label))).reduce((acc, el, i) => {
-    if (i === 1) acc.push(React.createElement("button", {
-      key: "contact",
-      onClick: () => {
-        setScreen("contact");
-        track("zviazok", "Відкрили «Зв'язок»");
-      },
-      style: {
-        flex: 1,
-        border: "none",
-        background: "none",
-        cursor: "pointer",
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "center",
-        justifyContent: "flex-end",
-        gap: 3
-      }
-    }, React.createElement("span", {
-      style: {
-        display: "flex",
-        alignItems: "center",
-        gap: 6,
-        background: "linear-gradient(135deg,#1a2f4a,#2d6a9f)",
-        color: "#fff",
-        borderRadius: 20,
-        padding: "7px 16px",
-        boxShadow: "0 3px 10px rgba(45,106,159,.35)",
-        outline: screen === "contact" ? "2px solid #e67e22" : "none",
-        outlineOffset: 2
-      }
-    }, React.createElement("span", {
-      style: {
-        fontSize: 17
-      }
-    }, "\u2709\uFE0F"), React.createElement("span", {
-      style: {
-        fontSize: 13,
-        fontWeight: 700
-      }
-    }, tr(lang, "contactTab")))));
-    acc.push(el);
-    return acc;
-  }, []))));
+
+  return React.createElement(NewShell,{lang,setLang,screen,selectedCity,selectedTour,purchased,userRatings,openCity,openTour,goToCities,goBackFromPlayer,handleBuy,handleRate,setScreen,payFrame,payCheck,closePayCheck,setPayFrame,setPayCheck});
 }
+
+const H=React.createElement;
+function NewShell(p){
+ const {lang,setLang,screen,selectedCity,selectedTour,purchased,userRatings,openCity,openTour,goToCities,goBackFromPlayer,handleBuy,handleRate,setScreen,payFrame,payCheck,closePayCheck,setPayFrame,setPayCheck}=p;
+ const en=lang==="en", L=(u,e)=>en?e:u;
+ const tile=(name,meta,src,click,key)=>H("button",{className:"tile",onClick:click,key},H("img",{src,alt:"",loading:"lazy"}),H("div",null,H("strong",null,name),H("span",{className:"meta"},meta,H("span",{className:"arrow"},"›"))));
+ const cityName=c=>CITY_NAMES[lang][c.key]||c.key;
+ const city=selectedCity;
+ return H("main",{className:"new-shell"},H("header",null,H("span",{className:"brand",onClick:goToCities,role:"button",tabIndex:0,onKeyDown:e=>{if(e.key==="Enter")goToCities()}},"AUDIOGID"),H("div",{className:"languages"},["uk"].map(x=>H("button",{key:x,className:lang===x?"active":"",onClick:()=>setLang(x)},x==="uk"?"UA":"EN")))),
+ screen==="detail"&&selectedTour?H(PlayerScreen,{key:selectedTour.id,tour:selectedTour,purchased:purchased.has(selectedTour.id),userRating:userRatings[selectedTour.id]||0,lang,onBack:goBackFromPlayer,onBuy:handleBuy,onRate:handleRate}):
+ (screen==="city-tours"||screen==="coming-soon")&&city?H("section",null,H("button",{className:"back",onClick:goToCities},L("‹ Усі міста","‹ All cities")),H("h1",null,cityName(city)),H("p",null,L("Оберіть аудіоекскурсію","Choose an audio tour")),H("div",{className:"grid"},TOURS_BASE.filter(t=>t.city===city.key).sort((a,b)=>city.key==="Київ"?Number(!!a.comingSoon)-Number(!!b.comingSoon):0).map(t=>tile(TOUR_CONTENT[lang][t.id].title,t.comingSoon?L("Незабаром","Coming soon"):"🎧 "+Math.round(t.duration/60)+" "+L("хв","min")+" · "+t.price+" ₴",t.cover,()=>openTour(t),t.id))),screen==="coming-soon"&&selectedTour&&H("div",{className:"new-overlay",onClick:goBackFromPlayer},H("div",{className:"panel",onClick:e=>e.stopPropagation()},H("h2",null,TOUR_CONTENT[lang][selectedTour.id].title),H("p",null,L("Незабаром","Coming soon")),H("button",{onClick:goBackFromPlayer},L("Назад","Back"))))):
+ H("section",null,H("h1",null,L("Відкрийте Україну","Discover Ukraine")),H("p",null,L("Подорожуйте у своєму ритмі","Travel at your own pace")),H("div",{className:"grid"},CITIES.map(c=>tile(cityName(c),c.count+" "+L("екскурсії","tours"),c.cover,()=>openCity(c),c.key)))),
+ H("footer",null,H("nav",{className:"new-footer"},H("a",{href:"oferta.html#oferta"},L("Публічна оферта","Terms")),H("a",{href:"oferta.html"},L("Контакти та умови","Contacts and policies"))),H("p",{style:{textAlign:"center"}},"© 2026 AUDIOGID.COM.UA")),
+ payFrame&&H(PayFrame,{pf:payFrame,onClose:()=>setPayFrame(null)}),payCheck&&H(PayCheckOverlay,{pc:payCheck,onClose:closePayCheck,onRetry:()=>setPayCheck(x=>({...x,state:"checking"}))}));
+}
+function NewPlayerView({tour,lang,purchased,time,dur,playing,onBack,seek,toggle,buy,pay,rate,onRate,share,shareMsg}){
+ const en=lang==="en",L=(u,e)=>en?e:u,c=TOUR_CONTENT[lang][tour.id],photos=(TOUR_PHOTOS[tour.id]||[]).filter(x=>x.src),list=photos.length?photos:[{src:tour.cover,label:c.title}],pts=TOUR_ROUTES[tour.id]||[];
+ const [i,setI]=useState(0),[stops,setStops]=useState(false),[zoom,setZoom]=useState(false);
+ const max=purchased?list.length-1:Math.min(1,list.length-1),current=list[Math.min(i,max)],go=n=>{if(n>max){buy();return;}setI(Math.max(0,n));};
+ const skip=n=>{let v=Math.max(0,Math.min(dur,time+n));if(!purchased&&v>FREE_SECONDS){buy();return;}seek(v);};
+ const parts=[];for(let j=0;j<pts.length-1;j+=4)parts.push(pts.slice(j,j+5));
+ return H("section",null,H("button",{className:"back",onClick:onBack},"‹ "+(CITY_NAMES[lang][tour.city]||tour.city)),H("h1",null,c.title),H("p",null,Math.round(dur/60)+" "+L("хв","min")+" · "+list.length+" "+L("фото","photos")),
+ H("div",{className:"layout"},H("div",null,H("img",{className:"hero photo-preview",src:current.src,alt:current.label,onClick:()=>setZoom(true)}),H("div",{className:"photo-caption"},H("strong",null,current.label),H("span",{className:"photo-count"},(Math.min(i,max)+1)+" / "+list.length)),H("div",{className:"gallery"},list.map((x,j)=>H("button",{key:j,className:(j>max?"locked ":"")+(j===i?"active":""),onClick:()=>go(j),"aria-label":x.label},H("img",{src:x.src,alt:x.label,loading:"lazy"}))))),
+ H("div",null,H("div",{className:"panel"},H("small",null,purchased?L("Повний доступ","Full access"):L("Перша хвилина безкоштовно","First minute free")),H("h2",null,c.title),H("input",{type:"range",min:0,max:purchased?dur:Math.min(60,dur),step:0.1,value:Math.min(time,purchased?dur:60),onChange:e=>seek(+e.target.value),"aria-label":L("Позиція запису","Playback position")}),H("div",{className:"time"},H("span",null,fmtTime(time)),H("span",null,fmtTime(dur))),H("div",{className:"controls"},H("button",{onClick:()=>skip(-15)},"↶ 15"),H("button",{className:"play"+(playing?" is-playing":""),onClick:toggle,"aria-label":playing?L("Пауза","Pause"):L("Слухати","Play")}),H("button",{onClick:()=>skip(15)},"15 ↷")),!purchased?H("button",{className:"gold",onClick:buy},L("Придбати екскурсію","Buy tour")+" · "+tour.price+" ₴"):H("div",null,H("button",{className:"download",onClick:onRate},L("Оцінити екскурсію","Rate tour")),H("button",{className:"download",onClick:share},L("Відкрити на іншому пристрої","Open on another device")),shareMsg&&H("p",null,shareMsg)))),
+ pts.length>0&&H("div",{className:"actions"},H("a",{href:mapsRouteUrl(parts[0]||pts),target:"_blank",rel:"noopener"},"⌖ "+L("Маршрут","Route")),H("button",{onClick:()=>setStops(!stops)},"☷ "+L("Зупинки","Stops"))),
+ stops&&H("div",{id:"stops"},H("h2",null,L("Зупинки маршруту","Route stops")),H("p",null,L("Аудіо записано одним файлом. Зупинки позначені на карті.","The audio is a single recording. Stops are marked on the map.")),parts.map((x,j)=>H("a",{key:j,href:mapsRouteUrl(x),target:"_blank",rel:"noopener",className:"route-part"},L("Частина маршруту","Route part")+" "+(j+1))),pts.map((x,j)=>H("a",{key:j,className:"stop",href:mapsPlaceUrl(x),target:"_blank",rel:"noopener"},H("span",{className:"stop-name"},(j+1)+". "+x.n),H("span",null,"↗"))))),
+ H("p",{className:"new-desc"},c.desc),zoom&&H("div",{className:"new-overlay",onClick:()=>setZoom(false)},H("div",{className:"photo-dialog",onClick:e=>e.stopPropagation()},H("button",{className:"close",onClick:()=>setZoom(false)},"✕"),H("img",{src:current.src,alt:current.label}),H("p",null,current.label),H("nav",null,H("button",{onClick:()=>go(i-1)},"‹"),H("button",{onClick:()=>go(Math.min(max,i+1))},"›")))),pay&&H("div",{className:"pay-host"},pay),rate&&H("div",{className:"rate-host"},rate));
+}
+
 ReactDOM.createRoot(document.getElementById('root')).render(React.createElement(App));
 </script>
 </body>
