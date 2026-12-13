@@ -14,9 +14,6 @@ jobs:
         env:
           GOATCOUNTER_API_TOKEN: ${{ secrets.GOATCOUNTER_API_TOKEN }}
         run: |
-          curl --http1.1 --fail --silent --show-error \
+          curl --http1.1 --fail-with-body --silent --show-error \
             -H "Authorization: Bearer $GOATCOUNTER_API_TOKEN" \
-            -H "Content-Type: application/json" \
-            "https://audiotours-ua.goatcounter.com/api/v0/stats/hits" \
-            -o statistics.json
-          echo "GoatCounter API connected successfully"
+            "https://audiotours-ua.goatcounter.com/api/v0/me"
