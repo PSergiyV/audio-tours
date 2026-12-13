@@ -17,19 +17,22 @@ jobs:
           GOATCOUNTER_API_TOKEN: ${{ secrets.GOATCOUNTER_API_TOKEN }}
         run: |
           export TZ=Europe/Kyiv
-          DAY=$(date -d yesterday +%F)
-          START=$(date -d "$DAY 00:00" +%Y-%m-%dT%H:%M:%S%:z)
-          END=$(date -d "today 00:00" +%Y-%m-%dT%H:%M:%S%:z)
 
-          curl --http1.1 --fail-with-body --silent --show-error \
-            -H "Authorization: Bearer $GOATCOUNTER_API_TOKEN" \
-            --get \
-            --data-urlencode "start=$START" \
-            --data-urlencode "end=$END" \
-            --data-urlencode "limit=100" \
-            "https://audiotours-ua.goatcounter.com/api/v0/stats/hits" \
-            -o statistics.json
+          for OFFSET in 1 2 3 4 5 6 7; do
+            DAY=$(date -d "$OFFSET days ago" +%F)
+            START=$(date -d "$DAY 00:00" +%Y-%m-%dT%H:%M:%S%:z)
+            END=$(date -d "$DAY 23:59:59" +%Y-%m-%dT%H:%M:%S%:z)
 
-          echo "Date: $DAY"
-          jq --arg day "$DAY" '[.hits[] | {path, title, count: ([.stats[] | select(.day == $day) | .daily] | add // 0)}]' statistics.json
-          jq '{more}' statistics.json
+            curl --http1.1 --fail-with-body --silent --show-error \
+              -H "Authorization: Bearer $GOATCOUNTER_API_TOKEN" \
+              --get \
+              --data-urlencode "start=$START" \
+              --data-urlencode "end=$END" \
+              --data-urlencode "limit=100" \
+              "https://audiotours-ua.goatcounter.com/api/v0/stats/hits" \
+              -o statistics.json
+
+            echo "Date: $DAY"
+            jq --arg day "$DAY" '[.hits[] | {path, title, count: ([.stats[] | select(.day == $day) | .daily] | add // 0)}]' statistics.json
+            jq '{more}' statistics.json
+          done
