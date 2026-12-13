@@ -1,0 +1,22 @@
+name: Audioguide Daily Statistics
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  statistics:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check GoatCounter API
+        env:
+          GOATCOUNTER_API_TOKEN: ${{ secrets.GOATCOUNTER_API_TOKEN }}
+        run: |
+          curl --fail --silent --show-error \
+            -H "Authorization: Bearer $GOATCOUNTER_API_TOKEN" \
+            -H "Content-Type: application/json" \
+            "https://audiotours-ua.goatcounter.com/api/v0/stats/hits" \
+            -o statistics.json
+          echo "GoatCounter API connected successfully"
