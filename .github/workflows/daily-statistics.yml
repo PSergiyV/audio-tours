@@ -26,8 +26,10 @@ jobs:
             --get \
             --data-urlencode "start=$START" \
             --data-urlencode "end=$END" \
-            "https://audiotours-ua.goatcounter.com/api/v0/stats/total" \
+            --data-urlencode "limit=100" \
+            "https://audiotours-ua.goatcounter.com/api/v0/stats/hits" \
             -o statistics.json
 
           echo "Date: $DAY"
-          jq --arg day "$DAY" '.stats[] | select(.day == $day) | {day, daily}' statistics.json
+          jq --arg day "$DAY" '[.hits[] | {path, title, count: ([.stats[] | select(.day == $day) | .daily] | add // 0)}]' statistics.json
+          jq '{more}' statistics.json
