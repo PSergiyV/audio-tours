@@ -30,4 +30,4 @@ jobs:
             -o statistics.json
 
           echo "Date: $DAY"
-          jq . statistics.json
+          jq --arg day "$DAY" '.stats[] | select(.day == $day) | {day, daily}' statistics.json
