@@ -2,6 +2,8 @@ name: Audioguide Daily Statistics
 
 on:
   workflow_dispatch:
+  schedule:
+    - cron: '0 7 * * *'
 
 permissions:
   contents: read
@@ -10,10 +12,16 @@ jobs:
   statistics:
     runs-on: ubuntu-latest
     steps:
-      - name: Get GoatCounter Statistics
+      - name: Get Daily Statistics
         env:
           GOATCOUNTER_API_TOKEN: ${{ secrets.GOATCOUNTER_API_TOKEN }}
         run: |
+          DAY=$(TZ=Europe/Kyiv date -d yesterday +%F)
+
           curl --http1.1 --fail-with-body --silent --show-error \
             -H "Authorization: Bearer $GOATCOUNTER_API_TOKEN" \
-            "https://audiotours-ua.goatcounter.com/api/v0/stats/total"
+            "https://audiotours-ua.goatcounter.com/api/v0/stats/total?start=$DAY&end=$DAY" \
+            -o statistics.json
+
+          echo "Date: $DAY"
+          jq . statistics.json
