@@ -10,10 +10,10 @@ jobs:
   statistics:
     runs-on: ubuntu-latest
     steps:
-      - name: Check GoatCounter API
+      - name: Get GoatCounter Statistics
         env:
           GOATCOUNTER_API_TOKEN: ${{ secrets.GOATCOUNTER_API_TOKEN }}
         run: |
           curl --http1.1 --fail-with-body --silent --show-error \
             -H "Authorization: Bearer $GOATCOUNTER_API_TOKEN" \
-            "https://audiotours-ua.goatcounter.com/api/v0/me"
+            "https://audiotours-ua.goatcounter.com/api/v0/stats/total"
