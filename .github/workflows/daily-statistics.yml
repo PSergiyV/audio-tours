@@ -16,11 +16,17 @@ jobs:
         env:
           GOATCOUNTER_API_TOKEN: ${{ secrets.GOATCOUNTER_API_TOKEN }}
         run: |
-          DAY=$(TZ=Europe/Kyiv date -d yesterday +%F)
+          export TZ=Europe/Kyiv
+          DAY=$(date -d yesterday +%F)
+          START=$(date -d "$DAY 00:00" +%Y-%m-%dT%H:%M:%S%:z)
+          END=$(date -d "today 00:00" +%Y-%m-%dT%H:%M:%S%:z)
 
           curl --http1.1 --fail-with-body --silent --show-error \
             -H "Authorization: Bearer $GOATCOUNTER_API_TOKEN" \
-            "https://audiotours-ua.goatcounter.com/api/v0/stats/total?start=$DAY&end=$DAY" \
+            --get \
+            --data-urlencode "start=$START" \
+            --data-urlencode "end=$END" \
+            "https://audiotours-ua.goatcounter.com/api/v0/stats/total" \
             -o statistics.json
 
           echo "Date: $DAY"
