@@ -38,6 +38,7 @@ jobs:
           done
           
       - name: Get Meta Ads Statistics
+              if: always()
         continue-on-error: true
         env:
           META_ACCESS_TOKEN: ${{ secrets.META_ACCESS_TOKEN }}
