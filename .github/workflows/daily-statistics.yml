@@ -36,3 +36,35 @@ jobs:
             jq --arg day "$DAY" '[.hits[] | {path, title, count: ([.stats[] | select(.day == $day) | .daily] | add // 0)}]' statistics.json
             jq '{more}' statistics.json
           done
+          
+      - name: Get Meta Ads Statistics
+        continue-on-error: true
+        env:
+          META_ACCESS_TOKEN: ${{ secrets.META_ACCESS_TOKEN }}
+        run: |
+          export TZ=Europe/Kyiv
+          curl --fail-with-body --silent --show-error \
+            -H "Authorization: Bearer $META_ACCESS_TOKEN" \
+            --get \
+            --data-urlencode "fields=id,name,currency" \
+            "https://graph.facebook.com/v24.0/me/adaccounts" \
+            -o meta-accounts.json
+
+          jq '.data' meta-accounts.json
+
+          for ACCOUNT in $(jq -r '.data[].id' meta-accounts.json); do
+            echo "Account: $ACCOUNT"
+
+            curl --fail-with-body --silent --show-error \
+              -H "Authorization: Bearer $META_ACCESS_TOKEN" \
+              --get \
+              --data-urlencode "fields=campaign_name,spend,impressions,reach,inline_link_clicks,cpc,ctr,actions" \
+              --data-urlencode "date_preset=yesterday" \
+              --data-urlencode "level=campaign" \
+              --data-urlencode "breakdowns=publisher_platform" \
+              --data-urlencode "limit=100" \
+              "https://graph.facebook.com/v24.0/$ACCOUNT/insights" \
+              -o meta-statistics.json
+
+            jq '.' meta-statistics.json
+          done
