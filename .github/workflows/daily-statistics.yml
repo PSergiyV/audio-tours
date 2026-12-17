@@ -23,7 +23,8 @@ jobs:
             START=$(date -d "$DAY 00:00" +%Y-%m-%dT%H:%M:%S%:z)
             END=$(date -d "$DAY 23:59:59" +%Y-%m-%dT%H:%M:%S%:z)
 
-            curl --http1.1 --fail-with-body --silent --show-error \
+            echo "Requesting GoatCounter: $DAY"
+            curl --http1.1 --fail-with-body --silent --show-error --retry 2 --retry-all-errors --retry-delay 5 --connect-timeout 15 --max-time 60 \
               -H "Authorization: Bearer $GOATCOUNTER_API_TOKEN" \
               --get \
               --data-urlencode "start=$START" \
@@ -35,37 +36,72 @@ jobs:
             echo "Date: $DAY"
             jq --arg day "$DAY" '[.hits[] | {path, title, count: ([.stats[] | select(.day == $day) | .daily] | add // 0)}]' statistics.json
             jq '{more}' statistics.json
+            jq -e '.more == false' statistics.json >/dev/null
           done
           
       - name: Get Meta Ads Statistics
         if: always()
-        continue-on-error: true
         env:
           META_ACCESS_TOKEN: ${{ secrets.META_ACCESS_TOKEN }}
         run: |
           export TZ=Europe/Kyiv
-          curl --fail-with-body --silent --show-error \
-            -H "Authorization: Bearer $META_ACCESS_TOKEN" \
-            --get \
-            --data-urlencode "fields=id,name,currency" \
-            "https://graph.facebook.com/v24.0/me/adaccounts" \
-            -o meta-accounts.json
+          if [ -z "$META_ACCESS_TOKEN" ]; then
+            echo "::error::Meta access token is not configured"
+            exit 1
+          fi
 
-          jq '.data' meta-accounts.json
+          meta_get() {
+            local output="$1"
+            shift
+            local http_status
+            if http_status=$(curl --silent --show-error --fail-with-body --retry 2 --retry-all-errors --retry-delay 5 --connect-timeout 15 --max-time 60 \
+                -H "Authorization: Bearer $META_ACCESS_TOKEN" \
+                --get "$@" -o "$output" --write-out '%{http_code}'); then
+              if jq -e 'type == "object" and (.error == null) and (.data | type == "array")' "$output" >/dev/null; then
+                return 0
+              fi
+            fi
+            echo "::error::Meta API request failed; HTTP status: $http_status"
+            # Print only diagnostic fields. Never print the body, access token, or paging URLs.
+            if [ -s "$output" ]; then
+              jq -c 'if (.error | type) == "object" then {code: .error.code, error_subcode: .error.error_subcode, is_transient: .error.is_transient} else {error: "Invalid or unexpected API response"} end' "$output" 2>/dev/null || true
+            fi
+            return 1
+          }
 
+          echo "Fetching Meta ad accounts"
+          meta_get meta-accounts.json \
+            --data-urlencode "fields=id,name,currency,timezone_name" \
+            --data-urlencode "limit=100" \
+            "https://graph.facebook.com/v24.0/me/adaccounts"
+
+          jq '{data, more: (.paging.next != null)}' meta-accounts.json
+          if ! jq -e '(.data | length > 0) and (.paging.next == null)' meta-accounts.json >/dev/null; then
+            echo "::error::Meta account list is empty or incomplete"
+            exit 1
+          fi
+
+          SINCE=$(date -d "7 days ago" +%F)
+          UNTIL=$(date -d "yesterday" +%F)
+          RANGE=$(jq -nc --arg since "$SINCE" --arg until "$UNTIL" '{since: $since, until: $until}')
+          FAILED=0
           for ACCOUNT in $(jq -r '.data[].id' meta-accounts.json); do
-            echo "Account: $ACCOUNT"
-
-            curl --fail-with-body --silent --show-error \
-              -H "Authorization: Bearer $META_ACCESS_TOKEN" \
-              --get \
-              --data-urlencode "fields=campaign_name,spend,impressions,reach,inline_link_clicks,cpc,ctr,actions" \
-              --data-urlencode "date_preset=yesterday" \
+            echo "Account: $ACCOUNT; Meta requested dates: $SINCE to $UNTIL"
+            if meta_get meta-statistics.json \
+              --data-urlencode "fields=campaign_name,spend,impressions,reach,inline_link_clicks,cpc,ctr,actions,date_start,date_stop" \
+              --data-urlencode "time_range=$RANGE" \
+              --data-urlencode "time_increment=1" \
               --data-urlencode "level=campaign" \
               --data-urlencode "breakdowns=publisher_platform" \
               --data-urlencode "limit=100" \
-              "https://graph.facebook.com/v24.0/$ACCOUNT/insights" \
-              -o meta-statistics.json
-
-            jq '.' meta-statistics.json
+              "https://graph.facebook.com/v24.0/$ACCOUNT/insights"; then
+              jq '{data, more: (.paging.next != null)}' meta-statistics.json
+              if ! jq -e '.paging.next == null' meta-statistics.json >/dev/null; then
+                echo "::error::Meta insights pagination incomplete"
+                FAILED=1
+              fi
+            else
+              FAILED=1
+            fi
           done
+          exit "$FAILED"
