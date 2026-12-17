@@ -32,6 +32,7 @@
 fbq('init','1202176868832750');
 fbq('track','PageView');
 </script>
+<style>.odesa-photo-fit .hero{width:100%;height:auto;aspect-ratio:4/3;object-fit:contain;object-position:center;background:#18232d}.odesa-photo-fit .gallery img{object-fit:contain;object-position:center;background:#18232d}.odesa-photo-fit .photo-dialog img{object-fit:contain}</style>
 </head>
 <body>
 <div id="root">
@@ -573,6 +574,9 @@ const TOUR_PHOTOS = {
     c: ["#1a4a3a", "#27ae60"]
   }],
   8: [{
+    src: "img/68.jpg",
+    label: "Одеса кримінальна"
+  }, {
     src: "03-port-engraving.webp",
     label: "Одеський порт — старовинна гравюра"
   }, {
@@ -4843,7 +4847,7 @@ function NewPlayerView({tour,lang,purchased,time,dur,playing,onBack,seek,toggle,
  const max=purchased?list.length-1:Math.min(1,list.length-1),current=list[Math.min(i,max)],go=n=>{if(n>max){buy();return;}setI(Math.max(0,n));};
  const skip=n=>{let v=Math.max(0,Math.min(dur,time+n));if(!purchased&&v>FREE_SECONDS){buy();return;}seek(v);};
  const parts=[];for(let j=0;j<pts.length-1;j+=4)parts.push(pts.slice(j,j+5));
- return H("section",null,H("button",{className:"back",onClick:onBack},"‹ "+(CITY_NAMES[lang][tour.city]||tour.city)),H("h1",null,c.title),H("p",null,Math.round(dur/60)+" "+L("хв","min")+" · "+list.length+" "+L("фото","photos")),
+ return H("section",{className:tour.id===8?"odesa-photo-fit":undefined},H("button",{className:"back",onClick:onBack},"‹ "+(CITY_NAMES[lang][tour.city]||tour.city)),H("h1",null,c.title),H("p",null,Math.round(dur/60)+" "+L("хв","min")+" · "+list.length+" "+L("фото","photos")),
  H("div",{className:"layout"},H("div",null,H("img",{className:"hero photo-preview",src:current.src,alt:current.label,onClick:()=>setZoom(true)}),H("div",{className:"photo-caption"},H("strong",null,current.label),H("span",{className:"photo-count"},(Math.min(i,max)+1)+" / "+list.length)),H("div",{className:"gallery"},list.map((x,j)=>H("button",{key:j,className:(j>max?"locked ":"")+(j===i?"active":""),onClick:()=>go(j),"aria-label":x.label},H("img",{src:x.src,alt:x.label,loading:"lazy"}))))),
  H("div",null,H("div",{className:"panel"},H("small",null,purchased?L("Повний доступ","Full access"):L("Перша хвилина безкоштовно","First minute free")),H("h2",null,c.title),H("input",{type:"range",min:0,max:purchased?dur:Math.min(60,dur),step:0.1,value:Math.min(time,purchased?dur:60),onChange:e=>seek(+e.target.value),"aria-label":L("Позиція запису","Playback position")}),H("div",{className:"time"},H("span",null,fmtTime(time)),H("span",null,fmtTime(dur))),H("div",{className:"controls"},H("button",{onClick:()=>skip(-15)},"↶ 15"),H("button",{className:"play"+(playing?" is-playing":""),onClick:toggle,"aria-label":playing?L("Пауза","Pause"):L("Слухати","Play")}),H("button",{onClick:()=>skip(15)},"15 ↷")),!purchased?H("button",{className:"gold",onClick:buy},L("Придбати екскурсію","Buy tour")+" · "+tour.price+" ₴"):H("div",null,H("button",{className:"download",onClick:onRate},L("Оцінити екскурсію","Rate tour")),H("button",{className:"download",onClick:share},L("Відкрити на іншому пристрої","Open on another device")),shareMsg&&H("p",null,shareMsg)))),
  pts.length>0&&H("div",{className:"actions"},H("a",{href:mapsRouteUrl(parts[0]||pts),target:"_blank",rel:"noopener"},"⌖ "+L("Маршрут","Route")),H("button",{onClick:()=>setStops(!stops)},"☷ "+L("Зупинки","Stops"))),
