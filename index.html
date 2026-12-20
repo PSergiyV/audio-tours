@@ -33,6 +33,9 @@ fbq('init','1202176868832750');
 fbq('track','PageView');
 </script>
 <style>.odesa-photo-fit .hero{width:100%;height:auto;aspect-ratio:4/3;object-fit:contain;object-position:center;background:#18232d}.odesa-photo-fit .gallery img{object-fit:contain;object-position:center;background:#18232d}.odesa-photo-fit .photo-dialog img{object-fit:contain}</style>
+<style>
+.lviv-tour-list .lviv-intro{margin:10px 0 4px;color:#c9a66b;font-weight:600;line-height:1.45}.lviv-tour-list .lviv-note{margin:4px 0 0;font-size:13px;line-height:1.4}.lviv-tour-list .grid{margin-top:18px;gap:14px}.lviv-tour-list .tile img{aspect-ratio:2.25/1}.lviv-tour-list .tile div{padding:13px 15px}.lviv-tour-list .tile strong{margin-bottom:5px}.lviv-tour-list .tile .meta{font-size:13px}.lviv-tour-list .tile-cta{display:block;margin-top:10px;padding:9px 10px;border-radius:9px;background:#c9a66b;color:#10151c;font-size:14px;font-weight:700;text-align:center;line-height:1.3}.lviv-paywall{max-height:100dvh;overflow-y:auto;overscroll-behavior:contain}.lviv-paywall p{color:#666}
+</style>
 </head>
 <body>
 <div id="root">
@@ -2370,6 +2373,8 @@ function PlayerScreen({
       wordBreak: "break-all"
     }
   }, shareMsg));
+  const lvivOffer = tour.city === "Львів";
+  const offerTeasers = {4:"Відкрийте таємниці Львова, його загадкові історії та давні легенди.",5:"Відчуйте атмосферу львівського Різдва та відкрийте традиції, що пережили століття.",6:"Відкрийте історію Львова через його вулиці, архітектуру та долі людей."};
   const PAY_BLOCK = React.createElement(React.Fragment, null, showPaywall && React.createElement("div", {
     style: {
       position: "absolute",
@@ -2383,13 +2388,14 @@ function PlayerScreen({
     onClick: () => !buying && !done && setShowPaywall(false)
   }, React.createElement("div", {
     onClick: e => e.stopPropagation(),
+    className: lvivOffer ? "lviv-paywall" : undefined,
     style: {
       width: "100%",
       maxWidth: 520,
       background: "#fff",
       borderRadius: desktop ? 24 : "24px 24px 0 0",
       boxShadow: desktop ? "0 30px 80px rgba(0,0,0,.35)" : "none",
-      padding: "24px 24px 36px",
+      padding: lvivOffer ? "18px 22px 24px" : "24px 24px 36px",
       boxSizing: "border-box",
       position: "relative"
     }
@@ -2422,8 +2428,8 @@ function PlayerScreen({
   }, "\u2715"), React.createElement("div", {
     style: {
       textAlign: "center",
-      fontSize: 48,
-      marginBottom: 10
+      fontSize: lvivOffer ? 34 : 48,
+      marginBottom: lvivOffer ? 4 : 10
     }
   }, "\uD83C\uDFA7"), React.createElement("div", {
     style: {
@@ -2432,16 +2438,16 @@ function PlayerScreen({
       fontSize: 20,
       marginBottom: 4
     }
-  }, tr(lang, "paywallTitle")), React.createElement("div", {
+  }, lvivOffer && lang === "uk" ? "Найцікавіше — попереду" : tr(lang, "paywallTitle")), React.createElement("div", {
     style: {
       textAlign: "center",
       color: "#888",
       fontSize: 14,
-      marginBottom: 20
+      marginBottom: lvivOffer ? 6 : 20
     }
-  }, content.title), [[tr(lang, "pwAudio"), "🎵", fmtDur(dur, lang)], [tr(lang, "pwPhotos"), "📷", tr(lang, "pwPhotosN", {
+  }, content.title), lvivOffer && lang === "uk" && React.createElement("p", {style:{textAlign:"center",fontSize:14,lineHeight:1.4,margin:"0 0 16px"}},offerTeasers[tour.id]), [[lvivOffer && lang === "uk" ? "Атмосферна аудіоекскурсія" : tr(lang, "pwAudio"), "🎵", fmtDur(dur, lang)], [tr(lang, "pwPhotos"), "📷", tr(lang, "pwPhotosN", {
     n: photos.length
-  })], [tr(lang, "pwRate"), "⭐", tr(lang, "pwRateD")]].map(([t, ic, s]) => React.createElement("div", {
+  })], lvivOffer ? [lang === "uk" ? "Слухайте у своєму ритмі" : "Listen at your own pace", "📍", lang === "uk" ? "На прогулянці містом або вдома" : "On a city walk or at home"] : [tr(lang, "pwRate"), "⭐", tr(lang, "pwRateD")]].map(([t, ic, s]) => React.createElement("div", {
     key: t,
     style: {
       display: "flex",
@@ -2478,7 +2484,7 @@ function PlayerScreen({
     style: {
       color: "#27ae60"
     }
-  }, "\u2713"))), React.createElement("button", {
+  }, "\u2713"))), lvivOffer && lang === "uk" && !done && React.createElement("p",{style:{textAlign:"center",fontSize:13,margin:"0",color:"#79522a"}},"За ціною філіжанки кави"), React.createElement("button", {
     onClick: handleBuy,
     style: {
       width: "100%",
@@ -2501,7 +2507,7 @@ function PlayerScreen({
       animation: "spin 1s linear infinite",
       display: "inline-block"
     }
-  }, "\u23F3") : done ? tr(lang, "paid") : tr(lang, "buyBtn", {
+  }, "\u23F3") : done ? tr(lang, "paid") : lvivOffer && lang === "uk" ? "Продовжити за "+tour.price+" ₴" : tr(lang, "buyBtn", {
     price: tour.price
   })), payErr && React.createElement("div", {
     style: {
@@ -2519,7 +2525,7 @@ function PlayerScreen({
       lineHeight: 1.4,
       marginTop: 10
     }
-  }, "\u041D\u0430\u0442\u0438\u0441\u043A\u0430\u044E\u0447\u0438 \xAB\u041F\u0440\u0438\u0434\u0431\u0430\u0442\u0438\xBB, \u0432\u0438 \u043F\u043E\u0433\u043E\u0434\u0436\u0443\u0454\u0442\u0435\u0441\u044C \u0437 \u0443\u043C\u043E\u0432\u0430\u043C\u0438 ", React.createElement("a", {
+  }, lvivOffer && lang === "uk" ? "Натискаючи кнопку, ви погоджуєтесь з умовами " : "\u041D\u0430\u0442\u0438\u0441\u043A\u0430\u044E\u0447\u0438 \xAB\u041F\u0440\u0438\u0434\u0431\u0430\u0442\u0438\xBB, \u0432\u0438 \u043F\u043E\u0433\u043E\u0434\u0436\u0443\u0454\u0442\u0435\u0441\u044C \u0437 \u0443\u043C\u043E\u0432\u0430\u043C\u0438 ", React.createElement("a", {
     href: "oferta.html#oferta",
     target: "_blank",
     rel: "noopener",
@@ -4831,12 +4837,12 @@ const H=React.createElement;
 function NewShell(p){
  const {lang,setLang,screen,selectedCity,selectedTour,purchased,userRatings,openCity,openTour,goToCities,goBackFromPlayer,handleBuy,handleRate,setScreen,payFrame,payCheck,closePayCheck,setPayFrame,setPayCheck}=p;
  const en=lang==="en", L=(u,e)=>en?e:u;
- const tile=(name,meta,src,click,key)=>H("button",{className:"tile",onClick:click,key},H("img",{src,alt:"",loading:"lazy"}),H("div",null,H("strong",null,name),H("span",{className:"meta"},meta,H("span",{className:"arrow"},"›"))));
+ const tile=(name,meta,src,click,key,cta)=>H("button",{className:"tile",onClick:click,key},H("img",{src,alt:"",loading:"lazy"}),H("div",null,H("strong",null,name),H("span",{className:"meta"},meta,!cta&&H("span",{className:"arrow"},"›")),cta&&H("span",{className:"tile-cta"},cta)));
  const cityName=c=>CITY_NAMES[lang][c.key]||c.key;
  const city=selectedCity;
  return H("main",{className:"new-shell"},H("header",null,H("span",{className:"brand",onClick:goToCities,role:"button",tabIndex:0,onKeyDown:e=>{if(e.key==="Enter")goToCities()}},"AUDIOGID"),H("div",{className:"languages"},["uk"].map(x=>H("button",{key:x,className:lang===x?"active":"",onClick:()=>setLang(x)},x==="uk"?"UA":"EN")))),
  screen==="detail"&&selectedTour?H(PlayerScreen,{key:selectedTour.id,tour:selectedTour,purchased:purchased.has(selectedTour.id),userRating:userRatings[selectedTour.id]||0,lang,onBack:goBackFromPlayer,onBuy:handleBuy,onRate:handleRate}):
- (screen==="city-tours"||screen==="coming-soon")&&city?H("section",null,H("button",{className:"back",onClick:goToCities},L("‹ Усі міста","‹ All cities")),H("h1",null,cityName(city)),H("p",null,L("Оберіть аудіоекскурсію","Choose an audio tour")),H("div",{className:"grid"},TOURS_BASE.filter(t=>t.city===city.key).sort((a,b)=>city.key==="Київ"?Number(!!a.comingSoon)-Number(!!b.comingSoon):0).map(t=>tile(TOUR_CONTENT[lang][t.id].title,t.comingSoon?L("Незабаром","Coming soon"):"🎧 "+Math.round(t.duration/60)+" "+L("хв","min")+" · "+t.price+" ₴",t.cover,()=>openTour(t),t.id))),screen==="coming-soon"&&selectedTour&&H("div",{className:"new-overlay",onClick:goBackFromPlayer},H("div",{className:"panel",onClick:e=>e.stopPropagation()},H("h2",null,TOUR_CONTENT[lang][selectedTour.id].title),H("p",null,L("Незабаром","Coming soon")),H("button",{onClick:goBackFromPlayer},L("Назад","Back"))))):
+ (screen==="city-tours"||screen==="coming-soon")&&city?H("section",{className:city.key==="Львів"?"lviv-tour-list":undefined},H("button",{className:"back",onClick:goToCities},L("‹ Усі міста","‹ All cities")),H("h1",null,cityName(city)),city.key==="Львів"?H(React.Fragment,null,H("p",{className:"lviv-intro"},L("Перша хвилина кожної екскурсії — безкоштовно","First minute of each tour is free")),H("p",{className:"lviv-note"},L("Без встановлення застосунку та реєстрації","No app installation or registration"))):H("p",null,L("Оберіть аудіоекскурсію","Choose an audio tour")),H("div",{className:"grid"},TOURS_BASE.filter(t=>t.city===city.key).sort((a,b)=>city.key==="Київ"?Number(!!a.comingSoon)-Number(!!b.comingSoon):0).map(t=>tile(TOUR_CONTENT[lang][t.id].title,t.comingSoon?L("Незабаром","Coming soon"):"🎧 "+Math.round(t.duration/60)+" "+L("хв","min")+" · "+(city.key==="Львів"?purchased.has(t.id)?L("Придбано","Purchased"):L("Повна екскурсія — ","Full tour — ")+t.price+" ₴":t.price+" ₴"),t.cover,()=>openTour(t),t.id,city.key==="Львів"&&!t.comingSoon?(purchased.has(t.id)?L("▶ Продовжити прослуховування","▶ Continue listening"):L("▶ Слухати безкоштовно","▶ Listen for free")):null))),screen==="coming-soon"&&selectedTour&&H("div",{className:"new-overlay",onClick:goBackFromPlayer},H("div",{className:"panel",onClick:e=>e.stopPropagation()},H("h2",null,TOUR_CONTENT[lang][selectedTour.id].title),H("p",null,L("Незабаром","Coming soon")),H("button",{onClick:goBackFromPlayer},L("Назад","Back"))))):
  H("section",null,H("h1",null,L("Відкрийте Україну","Discover Ukraine")),H("p",null,L("Подорожуйте у своєму ритмі","Travel at your own pace")),H("div",{className:"grid"},CITIES.map(c=>tile(cityName(c),c.count+" "+L("екскурсії","tours"),c.cover,()=>openCity(c),c.key)))),
  H("footer",null,H("nav",{className:"new-footer"},H("a",{href:"oferta.html#oferta"},L("Публічна оферта","Terms")),H("a",{href:"oferta.html"},L("Контакти та умови","Contacts and policies"))),H("p",{style:{textAlign:"center"}},"© 2026 AUDIOGID.COM.UA")),
  payFrame&&H(PayFrame,{pf:payFrame,onClose:()=>setPayFrame(null)}),payCheck&&H(PayCheckOverlay,{pc:payCheck,onClose:closePayCheck,onRetry:()=>setPayCheck(x=>({...x,state:"checking"}))}));
