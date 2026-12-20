@@ -2374,6 +2374,7 @@ function PlayerScreen({
     }
   }, shareMsg));
   const lvivOffer = tour.city === "Львів";
+  const offerStopCount = (TOUR_ROUTES[tour.id] || []).length;
   const offerTeasers = {4:"Відкрийте таємниці Львова, його загадкові історії та давні легенди.",5:"Відчуйте атмосферу львівського Різдва та відкрийте традиції, що пережили століття.",6:"Відкрийте історію Львова через його вулиці, архітектуру та долі людей."};
   const PAY_BLOCK = React.createElement(React.Fragment, null, showPaywall && React.createElement("div", {
     style: {
@@ -2445,7 +2446,7 @@ function PlayerScreen({
       fontSize: 14,
       marginBottom: lvivOffer ? 6 : 20
     }
-  }, content.title), lvivOffer && lang === "uk" && React.createElement("p", {style:{textAlign:"center",fontSize:14,lineHeight:1.4,margin:"0 0 16px"}},offerTeasers[tour.id]), [[lvivOffer && lang === "uk" ? "Атмосферна аудіоекскурсія" : tr(lang, "pwAudio"), "🎵", fmtDur(dur, lang)], [tr(lang, "pwPhotos"), "📷", tr(lang, "pwPhotosN", {
+  }, content.title), lvivOffer && lang === "uk" && React.createElement("p", {style:{textAlign:"center",fontSize:14,lineHeight:1.4,margin:"0 0 16px"}},offerTeasers[tour.id]), [[lvivOffer && lang === "uk" ? "Атмосферна аудіоекскурсія" : tr(lang, "pwAudio"), "🎵", fmtDur(dur, lang)], [lvivOffer && offerStopCount ? (lang === "uk" ? "Маршрут і фотографії" : "Route and photos") : tr(lang, "pwPhotos"), lvivOffer && offerStopCount ? "🗺️" : "📷", lvivOffer && offerStopCount ? (lang === "uk" ? offerStopCount+" зупинок на маршруті · "+photos.length+" фото" : offerStopCount+" route stops · "+photos.length+" photos") : tr(lang, "pwPhotosN", {
     n: photos.length
   })], lvivOffer ? [lang === "uk" ? "Слухайте у своєму ритмі" : "Listen at your own pace", "📍", lang === "uk" ? "На прогулянці містом або вдома" : "On a city walk or at home"] : [tr(lang, "pwRate"), "⭐", tr(lang, "pwRateD")]].map(([t, ic, s]) => React.createElement("div", {
     key: t,
